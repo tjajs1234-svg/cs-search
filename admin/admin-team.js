@@ -187,7 +187,7 @@
     var v = await serverVersion(); if (!v || v.now === v.latest || verCmp(v.now, v.latest) >= 0) return null; // 2026-11-02 서버가 같거나 더 새 판이면 안 띄움(웹이 늦게 올라간 때)
     var box = mk('div', 'upd');
     box.append(mk('b', null, '팀 서버 코드 새 판(' + v.latest + ')이 있어요 · 지금 ' + (v.now || '예전 판')),
-      mk('p', null, '이번 판(1.3.31): [QA 피드백] 맨 위 ‘한눈에’에서 상담사별 점검한 상담 수를 적을 수 있어요(찾은 실수와 나란히 · 지난달 같은 기간과 비교)'),
+      mk('p', null, '이번 판(1.3.33): 같은 날 여러 명이 연차를 쓸 수 있어요(먼저 쓴 사람 한 명만 되던 제한을 뺌)'),
       mk('p', null, '① [코드 복사] → ② 앱스크립트 편집기에서 글을 모두 지우고 붙여 넣기 → 저장(Ctrl+S) → ③ [배포] → [배포 관리] → 연필(수정) → 버전: [새 버전] → [배포]'));
     var cp = btn('코드 복사', 'ghost', async function () { try { await navigator.clipboard.writeText(await gsText()); say('코드를 복사했어요. 앱스크립트 편집기에 붙여 넣어 주세요', 'ok'); } catch (e) { say('복사하지 못했어요: ' + e.message, 'err'); } });
     var again = btn('다 했어요 · 다시 확인', 'ghost', function () { verCheck = null; updateBox().then(function (b) { if (!b) { box.remove(); say('팀 서버가 새 판이에요', 'ok'); } else say('아직 예전 판이에요. [새 버전]으로 배포했는지 확인해 주세요', 'err'); }); });

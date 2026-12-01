@@ -1180,14 +1180,11 @@
     if (work.bal) return true; // 1.3.32: 받아 둔 연차가 1년치라 그대로 둠(남은 연차가 흔들리지 않게)
     work.leaves = c && Array.isArray(c.leaves) ? c.leaves : Array.isArray(work.leaves) ? [] : null; return true;
   }
-  function nmFull(x) { var f = x.full; (work.roster || []).forEach(function (r) { if (r && r.name === x.name && r.full) f = r.full; }); return f || x.name; }
   function leaveLabel(x) { return x.kind === '연차' && x.part && x.part !== '하루' ? x.part + ' 반차' : x.kind === '지각' ? '지각' + (x.mins ? ' ' + x.mins + '분' : '') : x.kind; }
   function leaveDays(x) { return x.kind === '연차' && x.part && x.part !== '하루' ? 0.5 : 1; }
   function leaveCls(x) { return x.kind === '결근' ? ' absent' : x.kind === '지각' ? ' late' : ''; }
   // 결근은 ✓ 없이 빨간 이름(주인 11/10)
   function leaveMark(x) { return x.kind === '결근' || x.kind === '지각' ? null : el('span', 'lvok', '✓'); }
-  // 연차는 한 날에 한 사람(먼저 적은 사람) — 내가 아닌 사람이 그날 연차를 썼으면 그 줄
-  function leaveTaken(ds, p) { return (work.leaves || []).filter(function (x) { return x.kind === '연차' && x.status !== '반려' && x.name !== p && ds.indexOf(x.date) >= 0; })[0]; }
   // 고른 기간에서 근무일만(주말·공휴일 빼고)
   function leaveDates(from, to) { var out = []; if (!from) return out; if (!to || to < from) to = from; for (var k = from, i = 0; k <= to && i < 62; k = WorkClock.addDays(k, 1), i++) if (isWorkday(k)) out.push(k); return out; }
   function fmtNum(n) { return String(Math.round(n * 10) / 10); }
@@ -1268,8 +1265,7 @@
       // 2026-11-17(주인): 남은 연차는 상담사 화면에 안 보임 — 관리 화면 근무 달력에만
       var cnt = el('span', 'wprev');
       var count = function () { var ds = leaveDates(fi.value, !one ? ti2.value : fi.value);
-        var tk = kind === '연차' && ds.length ? leaveTaken(part === '하루' ? ds : ds.slice(0, 1), wPerson(who._any ? who._any.value : myName())) : null;
-        if (tk) { cnt.className = 'wprev bad'; cnt.textContent = Number(tk.date.slice(5, 7)) + '/' + Number(tk.date.slice(8, 10)) + '은 ' + nmFull(tk) + '이(가) 이미 연차를 썼어요'; ds._taken = tk; return ds; }
+        // 2026-12-01(주인): 연차 '한 날에 한 사람' 제한을 뺌 — 같은 날 여러 명이 연차를 쓸 수 있음
         // 2026-11-17(주인): '주말·공휴일 빼고 n일' 미리 보기는 뺌 — 문제 있을 때만 말함
         cnt.className = 'wprev' + (ds.length ? '' : ' bad'); cnt.textContent = ds.length ? '' : '근무일이 아니에요(주말·공휴일)';
         return ds; };
@@ -1282,7 +1278,6 @@
       var go2 = btn('적기', 'primary', 'plus', function () {
         var name = whoName(); if (!name) return;
         var ds = count(); if (!ds.length) { toast('근무일을 골라 주세요(주말·공휴일은 못 적어요)', { warn: true }); return; }
-        if (ds._taken) { toast(cnt.textContent, { warn: true }); return; }
         if (one) ds = ds.slice(0, 1);
         var mins = late ? Number(String(lm.value).replace(/[^0-9]/g, '')) : 0;
         if (late && !(mins >= 1 && mins <= 600)) { toast('몇 분 지각했는지 숫자로 적어 주세요(예: 15)', { warn: true }); lm.focus(); return; }

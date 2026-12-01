@@ -60,6 +60,7 @@
             · 연차는 한 날에 한 사람만(먼저 적은 사람) — 다른 사람이 그날 쓰려고 하면 "○/○은 ○○이(가) 이미 연차를 썼어요"
    · 1.3.32(주인 11/17): 남은 연차 — 명단(cfg.set roster)에 올해 연차 annual · 근태 탭 전에 쓴 날 prior · 그 해 ay(숫자만 더함)
             · work.get이 연차를 1년 전부터 앞으로 것까지 같이 내려 줌(bal: true) — 남은 연차는 검색기·관리 화면이 셈(workclock.js leaveBal)
+   · 1.3.33(주인 12/01): 연차 '한 날에 한 사람' 제한을 풂 — 같은 날 여러 명이 연차·반차를 적을 수 있음(같은 사람 같은 날 두 번은 그대로 막음)
    · 1.3.27(주인 11/06): QA 피드백 종류에 '제안'(sg · 감점 없음 · 아쉬웠던 점 / 이렇게 하면 더 좋아요)
    · 1.3.26(주인 11/06): 이달의 상담사 'QA 감점 기록' — 팀장이 한 건씩 적는 감점(날짜 · 종류 오안내/오처리/공지 미반영/응대 미흡 ·
             상담 링크 · 무엇이 틀렸나 한 줄)을 inc.json 그 날짜의 달에 저장 · 지우기(inc.set qa: {add} / {del}) · 관리 열쇠로만 · 개수 제한 없음(한 달 2,000건까지)
@@ -67,7 +68,7 @@
    고치기(이미 배포한 뒤): 이 글 전체로 바꿔 붙여 넣기 → 저장 → 배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포(주소 그대로)
    설치: script.google.com → 새 프로젝트 → 이 글 전체를 붙여 넣기 → 저장 → 배포 → 새 배포 → 웹 앱
         (실행: 나 · 액세스: 모든 사용자) → 나온 주소를 멘트 관리 ‘팀 서버 연결’에 붙여 넣기 */
-var TEAM_VERSION = '1.3.32';
+var TEAM_VERSION = '1.3.33';
 var TEAM_TOKEN = '1234';                        // 확장·검색기와 맞춘 값
 var CONTENT_REPO = 'tjajs1234-svg/cs-content';  // 관리자 확인: 이 저장소에 쓰기 열쇠가 있는 사람만 관리자
 var FOLDER_NAME = '슈피겐CS 팀서버 자료';
@@ -938,9 +939,7 @@ function leaveAdd_(req) {
   // 같은 사람 같은 날 이미 있으면(반려 빼고) 안 됨 — 지우고 다시 적기
   var dup = list.filter(function (o) { return o.name === name && o.status !== '반려' && dates.indexOf(o.date) >= 0; })[0];
   if (dup) return { ok: false, error: Number(dup.date.slice(5, 7)) + '/' + Number(dup.date.slice(8, 10)) + '에 이미 ' + dup.kind + '이(가) 있어요' };
-  // 1.3.30 연차는 한 날에 한 사람(먼저 적은 사람이 차지) · 반차도 같음
-  if (kind === '연차') { var took = list.filter(function (o) { return o.kind === '연차' && o.name !== name && o.status !== '반려' && dates.indexOf(o.date) >= 0; })[0];
-    if (took) return { ok: false, error: Number(took.date.slice(5, 7)) + '/' + Number(took.date.slice(8, 10)) + '은 ' + (took.full || took.name) + '이(가) 이미 연차를 썼어요' }; }
+  // 1.3.33(주인 12/01): 연차 '한 날에 한 사람' 제한을 뺌 — 같은 날 여러 명이 연차를 쓸 수 있음
   // 같은 날 예전에 반려된 줄은 새 신청으로 바꿈
   list = list.filter(function (o) { return !(o.name === name && o.status === '반려' && dates.indexOf(o.date) >= 0); });
   var st = '승인', grp = id_(), note = text_(req.note, 200), made = [];
